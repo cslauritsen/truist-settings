@@ -19,3 +19,17 @@ set -o vi
 
 path+=("$HOME/bin")
 path+=("$HOME/Library/Application Support/JetBrains/Toolbox/scripts")
+
+# don't beep in the terminal
+unsetopt BEEP
+
+
+# Restore terminal modes after ssh, in case a remote TUI died uncleanly
+ssh() {
+  command ssh "$@"
+  local rc=$?
+  printf '\e[=0u\e[?1004l\e[?2004l'
+  return $rc
+}
+
+

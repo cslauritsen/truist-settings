@@ -1,0 +1,20 @@
+# Auto-switch gh CLI account based on the current repo's GitHub owner.
+# Sets GH_TOKEN when in a cslauritsen-owned repo; unsets it otherwise
+# so the default active account (csl04r) takes over.
+_gh_auto_switch() {
+	local remote_url
+	remote_url=$(git remote get-url origin 2>/dev/null) || {
+		unset GH_TOKEN
+		return
+	}
+
+	if [[ "$remote_url" == *"cslauritsen"* ]]; then
+		export GH_TOKEN
+		GH_TOKEN=$(gh auth token -u cslauritsen 2>/dev/null)
+	else
+		unset GH_TOKEN
+	fi
+}
+
+chpwd_functions+=(_gh_auto_switch)
+_gh_auto_switch

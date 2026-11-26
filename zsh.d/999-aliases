@@ -18,3 +18,61 @@ ghrc() {
 		--title "Version $tag" \
 		$tag
 }
+
+gtrc() {
+	tag=$1 ; shift 
+        remote=$1; 
+	test -n "$remote" && shift
+	git tag -s $tag -m $tag \
+	  && git push ${remote:-origin} --tags main \
+	  && gh release create \
+		--verify-tag \
+		--notes "New Release $tag" \
+		--title "Version $tag" \
+		$tag
+}
+
+
+take() {
+	d=$1; shift
+	mkdir -p "$d" || {
+		return $?
+	}
+	cd "$d"
+}
+
+lrss() {
+	ls -rt ~/Desktop/Screenshot* | tail -1
+}
+
+rrss() {
+	ss="$(lrss)"
+	echo -n remove "\"$ss\"? [y]/n "
+	read ans
+	case $ans in 
+	 n|N)
+		echo not removed
+		;;
+	 *)
+		if rm "$ss"
+		then
+			echo removed $ss
+		else
+			rc=$?
+			echo failed to remove $ss
+			exit $rc
+		fi
+		
+		;;
+	esac
+}
+
+orss() {
+	open "$(lrss)" && rrss
+}
+	
+
+
+
+alias scsvnc='open vnc://scs@10.72.52.56:5901'
+alias lscsvnc='open vnc://scs@127.0.0.1:5901'
